@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "helm.fullname" . }}-digital-twin
+  labels:
+    app: digital-twin
+  {{- include "helm.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.digitalTwin.replicas }}
+  selector:
+    matchLabels:
+      app: digital-twin
+    {{- include "helm.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: digital-twin
+      {{- include "helm.selectorLabels" . | nindent 8 }}
+      annotations:
+        prometheus.io/port: "1234"
+        prometheus.io/scrape: "true"
+    spec:
+      containers:
+      - env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.digitalTwin.digitalTwin.image.repository }}:{{ .Values.digitalTwin.digitalTwin.image.tag
+          | default .Chart.AppVersion }}
+        imagePullPolicy: {{ .Values.digitalTwin.digitalTwin.imagePullPolicy }}
+        name: digital-twin
+        ports:
+        - containerPort: 5555
+          name: http-api
+          protocol: TCP
+        - containerPort: 1234
+          name: http-metrics
+          protocol: TCP
+        resources: {{- toYaml .Values.digitalTwin.digitalTwin.resources | nindent 10 }}
+        volumeMounts:
+        - mountPath: /usr/local/src/mvnapp/dt_conf.yaml
+          name: digital-twin-config
+          subPath: dt_conf.yaml
+      imagePullSecrets:
+      - name: gitlab-secret
+      volumes:
+      - configMap:
+          name: {{ include "helm.fullname" . }}-digital-twin
+        name: digital-twin-config

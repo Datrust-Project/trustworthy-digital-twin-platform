@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: digital-twin
+  labels:
+    app: digital-twin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: digital-twin
+  template:
+    metadata:
+      labels:
+        app: digital-twin
+      annotations:
+        prometheus.io/port: "1234"
+        prometheus.io/scrape: "true"
+    spec:
+      imagePullSecrets:
+      - name: gitlab-secret
+      containers:
+      - name: digital-twin
+        image: registry.gitlab.com/dt-trustworthiness/digital-twin-iiot-device:latest
+        imagePullPolicy: Always
+        ports:
+        - name: http-api
+          protocol: TCP
+          containerPort: 5555
+        - name: http-metrics
+          protocol: TCP
+          containerPort: 1234
+        volumeMounts:
+        - name: digital-twin-config
+          mountPath: /usr/local/src/mvnapp/dt_conf.yaml
+          subPath: dt_conf.yaml
+        resources:
+          limits:
+            cpu: 500m
+          requests:
+            cpu: 500m
+      volumes:
+      - name: digital-twin-config
+        configMap: 
+          name: digital-twin

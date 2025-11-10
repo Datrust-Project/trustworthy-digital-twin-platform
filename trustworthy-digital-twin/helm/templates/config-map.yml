@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "helm.fullname" . }}-digital-twin
+  labels:
+  {{- include "helm.labels" . | nindent 4 }}
+data:
+  dt_conf.yaml: {{ .Values.digitalTwin.dtConfYaml | toYaml | indent 1 }}
