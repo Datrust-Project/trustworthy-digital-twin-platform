@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "helm.fullname" . }}-mosquitto
+  labels:
+  {{- include "helm.labels" . | nindent 4 }}
+data:
+  mosquitto.conf: {{ .Values.mosquitto.mosquittoConf | toYaml | indent 1 }}

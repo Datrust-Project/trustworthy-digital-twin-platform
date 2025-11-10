@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto
+data:
+  mosquitto.conf: |
+    allow_anonymous true
+    listener 1883
+    persistence true
+    persistence_location /mosquitto/data/
+    log_type all

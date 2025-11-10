@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "helm.fullname" . }}-mosquitto
+  labels:
+    app: mosquitto
+  {{- include "helm.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.mosquitto.replicas }}
+  selector:
+    matchLabels:
+      app: mosquitto
+    {{- include "helm.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+      {{- include "helm.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.mosquitto.mosquitto.image.repository }}:{{ .Values.mosquitto.mosquitto.image.tag
+          | default .Chart.AppVersion }}
+        name: mosquitto
+        ports:
+        - containerPort: 1883
+        - containerPort: 9001
+        resources: {}
+        volumeMounts:
+        - mountPath: /mosquitto/config/mosquitto.conf
+          name: data
+          subPath: mosquitto.conf
+      - env:
+        - name: MQTT_ADDRESS
+          value: {{ quote .Values.mosquitto.exporter.env.mqttAddress }}
+        - name: MQTT_PORT
+          value: {{ quote .Values.mosquitto.exporter.env.mqttPort }}
+        - name: MQTT_TOPIC
+          value: {{ quote .Values.mosquitto.exporter.env.mqttTopic }}
+        - name: PROMETHUS_ADDRESS
+          value: {{ quote .Values.mosquitto.exporter.env.promethusAddress }}
+        - name: PROMETHEUS_PORT
+          value: {{ quote .Values.mosquitto.exporter.env.prometheusPort }}
+        - name: PROMETHEUS_PREFIX
+          value: {{ quote .Values.mosquitto.exporter.env.prometheusPrefix }}
+        - name: LOG_LEVEL
+          value: {{ quote .Values.mosquitto.exporter.env.logLevel }}
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.mosquitto.exporter.image.repository }}:{{ .Values.mosquitto.exporter.image.tag
+          | default .Chart.AppVersion }}
+        name: exporter
+        ports:
+        - containerPort: 9000
+        resources: {}
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - cp /tmp/config/mosquitto.conf /tmp/data/
+        env:
+        - name: KUBERNETES_CLUSTER_DOMAIN
+          value: {{ quote .Values.kubernetesClusterDomain }}
+        image: {{ .Values.mosquitto.copy.image.repository }}:{{ .Values.mosquitto.copy.image.tag
+          | default .Chart.AppVersion }}
+        name: copy
+        resources: {}
+        volumeMounts:
+        - mountPath: /tmp/config
+          name: config
+        - mountPath: /tmp/data
+          name: data
+      volumes:
+      - emptyDir: {}
+        name: data
+      - configMap:
+          name: {{ include "helm.fullname" . }}-mosquitto
+        name: config

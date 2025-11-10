@@ -1,0 +1,61 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  labels:
+    app: mosquitto
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      containers:
+      - name: mosquitto
+        image: eclipse-mosquitto:latest
+        ports:
+        - containerPort: 1883
+        - containerPort: 9001
+        volumeMounts:
+        - name: data
+          mountPath: /mosquitto/config/mosquitto.conf
+          subPath: mosquitto.conf
+      - name: exporter
+        image: kpetrem/mqtt-exporter:latest
+        ports:
+        - containerPort: 9000
+        env:
+        - name: MQTT_ADDRESS
+          value: "localhost"
+        - name: MQTT_PORT
+          value: "1883"
+        - name: MQTT_TOPIC
+          value: "#"
+        - name: PROMETHUS_ADDRESS
+          value: "localhost"
+        - name: PROMETHEUS_PORT
+          value: "9000"
+        - name: PROMETHEUS_PREFIX
+          value: "mqtt_"
+        - name: LOG_LEVEL
+          value: "DEBUG"
+      initContainers:
+      - name: copy
+        image: eclipse-mosquitto:latest
+        command: ["sh", "-c", "cp /tmp/config/mosquitto.conf /tmp/data/"]
+        volumeMounts:
+        - mountPath: /tmp/config
+          name: config
+        - mountPath: /tmp/data
+          name: data
+      volumes:
+      - name: data
+        emptyDir: {}
+      - name: config
+        configMap: 
+          name: mosquitto

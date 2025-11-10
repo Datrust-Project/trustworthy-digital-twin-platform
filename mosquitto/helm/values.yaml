@@ -1,0 +1,44 @@
+kubernetesClusterDomain: cluster.local
+mosquitto:
+  copy:
+    image:
+      repository: eclipse-mosquitto
+      tag: latest
+  exporter:
+    env:
+      logLevel: DEBUG
+      mqttAddress: localhost
+      mqttPort: "1883"
+      mqttTopic: '#'
+      prometheusPort: "9000"
+      prometheusPrefix: mqtt_
+      promethusAddress: localhost
+    image:
+      repository: kpetrem/mqtt-exporter
+      tag: latest
+  mosquitto:
+    image:
+      repository: eclipse-mosquitto
+      tag: latest
+  mosquittoConf: |-
+    allow_anonymous true
+    listener 1883
+    persistence true
+    persistence_location /mosquitto/data/
+    log_type all
+  ports:
+  - name: tcp-default
+    nodePort: 31000
+    port: 1883
+    protocol: TCP
+    targetPort: 1883
+  - name: tcp-websocket
+    port: 9001
+    protocol: TCP
+    targetPort: 9001
+  - name: tcp-exporter
+    port: 9000
+    protocol: TCP
+    targetPort: 9000
+  replicas: 1
+  type: NodePort

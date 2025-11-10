@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "helm.fullname" . }}-mosquitto
+  labels:
+  {{- include "helm.labels" . | nindent 4 }}
+  annotations:
+    prometheus.io/port: "9000"
+    prometheus.io/scrape: "true"
+spec:
+  type: {{ .Values.mosquitto.type }}
+  selector:
+    app: mosquitto
+  {{- include "helm.selectorLabels" . | nindent 4 }}
+  ports:
+	{{- .Values.mosquitto.ports | toYaml | nindent 2 -}}
