@@ -1,0 +1,17 @@
+{
+    "wait": 120,
+    "_wait_unit": "seconds",
+    "_wait_description": "time to wait after deployment (as a rule of thumbs, this is two times the odte time window)",
+    "phase_duration": 300,
+    "_phase_duration_unit": "seconds",
+    "phase_count": 5,
+    "_phase_count_description": "number of phases to run",
+    "netprobe_startping_url": "http://control-plane-1.unife.edu:30500/ping",
+    "netprobe_getlog_url": "http://control-plane-1.unife.edu:30500/logs",
+    "prometheus_url": "http://prometheus.unife.edu:30838",
+    "sample_rate": 1,
+    "_sample_rate_unit": "samples/s",
+    "latency_data_filename": "latency.csv",
+    "cpu_data_filename": "cpu.csv",
+    "odte_data_filename": "odte.csv"
+}

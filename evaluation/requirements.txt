@@ -1,0 +1,6 @@
+dotmap
+matplotlib
+numpy
+urllib3
+prometheus-api-client
+requests

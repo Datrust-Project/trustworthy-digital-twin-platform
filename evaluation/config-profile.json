@@ -1,0 +1,15 @@
+{
+    "runs": 10,
+    "wait": 60,
+    "_wait_unit": "seconds",
+    "_wait_description": "time to wait after deployment (as a rule of thumbs, this is two times the odte time window)",
+    "duration": 600,
+    "_duration_unit": "seconds",
+    "cpus": [
+        "500m",
+        "1000m"
+    ],
+    "_cpus_unit": "millicores",
+    "_cpus_description": "CPU requests and limits for the deployment",
+    "prometheus_address": "http://prometheus.unife.edu:30838"
+}
