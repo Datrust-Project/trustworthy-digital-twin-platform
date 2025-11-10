@@ -1,0 +1,18 @@
+kubernetesClusterDomain: cluster.local
+netProbe:
+  netProbe:
+    containerSecurityContext:
+      capabilities:
+        add:
+        - NET_RAW
+    image:
+      repository: registry.gitlab.com/dt-trustworthiness/net-probe
+      tag: latest
+    imagePullPolicy: Always
+  ports:
+  - nodePort: 30500
+    port: 80
+    protocol: TCP
+    targetPort: 5000
+  replicas: 1
+  type: NodePort

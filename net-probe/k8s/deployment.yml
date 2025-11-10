@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: net-probe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: net-probe
+  template:
+    metadata:
+      labels:
+        app: net-probe
+    spec:
+      imagePullSecrets:
+      - name: gitlab-secret
+      containers:
+      - name: net-probe
+        image: registry.gitlab.com/dt-trustworthiness/net-probe:latest
+        imagePullPolicy: Always
+        securityContext:
+          capabilities:
+            add: ["NET_RAW"]
+        ports:
+        - containerPort: 8080
